@@ -375,10 +375,14 @@ public sealed class RerollUiLoggerProvider : ILoggerProvider
     private sealed class RerollUiLogger : ILogger
     {
         private readonly string _shortCategory;
+        private readonly LogLevel _minLevel;
         private readonly RerollManager _manager;
 
         public RerollUiLogger(string categoryName, RerollManager manager)
         {
+            // The page polls every second; framework request logs would push the reroll lines out
+            var isFramework = categoryName.StartsWith("Microsoft.") || categoryName.StartsWith("System.");
+            _minLevel = isFramework ? LogLevel.Warning : LogLevel.Information;
             var lastDot = categoryName.LastIndexOf('.');
             _shortCategory = lastDot >= 0 ? categoryName[(lastDot + 1)..] : categoryName;
             _manager = manager;
@@ -386,7 +390,7 @@ public sealed class RerollUiLoggerProvider : ILoggerProvider
 
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
 
-        public bool IsEnabled(LogLevel logLevel) => logLevel >= LogLevel.Information;
+        public bool IsEnabled(LogLevel logLevel) => logLevel >= _minLevel;
 
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         {
