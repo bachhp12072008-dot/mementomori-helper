@@ -107,7 +107,7 @@ public partial class NetworkManager : IDisposable
         _httpClient = new HttpClient(MoriHttpClientHandler)
         {
             Timeout = TimeSpan.FromSeconds(30),
-            DefaultRequestVersion = HttpVersion.Version20,
+            DefaultRequestVersion = HttpVersion.Version11,
             DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower
         };
 
