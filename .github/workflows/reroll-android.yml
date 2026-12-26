@@ -1,0 +1,32 @@
+name: Build Reroll APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - reroll-android
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install Android workload
+        run: |
+          dotnet workload install android
+          dotnet build MementoMori.Reroll.Android -t:InstallAndroidDependencies -f net10.0-android -p:AndroidSdkDirectory=$ANDROID_HOME -p:AcceptAndroidSDKLicenses=True
+      - name: Build APK
+        run: |
+          dotnet publish MementoMori.Reroll.Android -c Release -p:AndroidSdkDirectory=$ANDROID_HOME -o publish-android
+          cp publish-android/*-Signed.apk MementoMori-Reroll-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MementoMori-Reroll-android
+          path: MementoMori-Reroll-android.apk
