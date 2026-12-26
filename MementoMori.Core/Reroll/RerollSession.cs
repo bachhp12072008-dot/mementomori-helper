@@ -129,7 +129,11 @@ public sealed class RerollSession
                         SteamTicket = string.Empty,
                         AuthToken = authToken
                     });
-                    break;
+                    // A time server without its own country list (gl): keep trying until the account lands on it
+                    var recommended = createUserResp.RecommendWorldId / 1000;
+                    if (HasCountryList(timeServerMb) || recommended == timeServerId || cc == countryCodes[^1])
+                        break;
+                    Log($"CountryCode '{cc}' was placed on time server {recommended}, need {timeServerId}; trying next candidate...");
                 }
                 catch (NetworkManager.ApiErrorException ex) when (ex.ErrorCode is ErrorCode.AuthInvalidCountryCode or ErrorCode.AuthInvalidCountryCodeOnApk)
                 {
@@ -1496,9 +1500,20 @@ public sealed class RerollSession
             list.Insert(0, gb);
         }
 
-        if (list.Count == 0) list.Add("GB");
+        if (list.Count == 0)
+        {
+            // Countries that no other time server claims
+            var claimed = (TimeServerTable.GetArray() ?? Array.Empty<TimeServerMB>())
+                .SelectMany(t => t.CountryCodeList ?? Array.Empty<string>())
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            list = new[] { "VN", "BR", "IN", "AE", "ZA", "AR", "TR", "EG" }.Where(c => !claimed.Contains(c)).ToList();
+            if (list.Count == 0) list.Add("GB");
+        }
         return list;
     }
+
+    private static bool HasCountryList(TimeServerMB timeServerMb) =>
+        timeServerMb.CountryCodeList?.Any(c => !string.IsNullOrWhiteSpace(c)) == true;
 
     private static string GeneratePlayerName()
     {
