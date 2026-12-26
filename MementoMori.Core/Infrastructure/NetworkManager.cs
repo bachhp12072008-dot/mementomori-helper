@@ -37,6 +37,7 @@ public partial class NetworkManager : IDisposable
     // HTTP Clients
     public MeMoriHttpClientHandler MoriHttpClientHandler { get; private set; } = null!;
     private HttpClient _httpClient = null!;
+    private readonly HashSet<string> _loggedHttpVersions = new();
     private HttpClient _unityHttpClient = null!; // 用于下载 Master 数据
 
     // API URLs
@@ -325,6 +326,9 @@ public partial class NetworkManager : IDisposable
                 content.Headers.Add("content-type", "application/json; charset=UTF-8");
 
                 using var response = await _httpClient.PostAsync(uri, content);
+                // Once per server and version, so the log shows what was actually negotiated
+                if (_loggedHttpVersions.Add($"{uri.Host} {response.Version}"))
+                    _logger.LogInformation("Connected to {Host} using HTTP/{Version}", uri.Host, response.Version);
 
                 if (!response.IsSuccessStatusCode)
                 {
