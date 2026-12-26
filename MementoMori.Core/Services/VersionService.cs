@@ -109,7 +109,7 @@ public partial class VersionService
             using var client = new HttpClient(handler)
             {
                 Timeout = TimeSpan.FromSeconds(10),
-                DefaultRequestVersion = HttpVersion.Version11,
+                DefaultRequestVersion = HttpVersion.Version20,
                 DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower
             };
 
