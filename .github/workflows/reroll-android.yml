@@ -6,6 +6,9 @@ on:
     branches:
       - reroll-android
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -30,3 +33,10 @@ jobs:
         with:
           name: MementoMori-Reroll-android
           path: MementoMori-Reroll-android.apk
+      - name: Publish APK to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: reroll-android
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          files: MementoMori-Reroll-android.apk
